@@ -5,8 +5,14 @@ import type { Details, Logo, Material, Outline, Topic, Upload } from './types';
 const read = (f: File) => new Promise<string>((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => fail(r.error); r.readAsDataURL(f); });
 async function api<T>(path: string, body: unknown): Promise<T> {
   const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({ error: `Server error ${r.status}` }));
-  if (!r.ok) throw new Error(j.error);
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    if (r.status === 413) throw new Error('The upload is too large for the hosting server. Use a syllabus under 3 MB or split it into smaller files.');
+    if (r.status === 404) throw new Error('The API endpoint is not deployed. Please check the Vercel deployment.');
+    if (r.status === 504) throw new Error('Generation timed out. Please try again with one topic and a smaller syllabus.');
+    throw new Error(typeof j?.error === 'string' ? j.error : `Server error ${r.status}. Please try again.`);
+  }
+  if (j === null) throw new Error('The server did not return valid data. Please check the API deployment.');
   return j as T;
 }
 const blank: Details = { institution: '', course: '', code: '', coordinator: '', semester: '', year: '' };

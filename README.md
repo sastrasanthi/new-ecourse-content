@@ -28,3 +28,10 @@ Open http://localhost:3000 (Node.js 22 or later).
 - The Beamer file is for English and mathematics. Tamil and other scripts appear as "?" there.
 - DOCX syllabus: text and tables are read; pictures inside it are not.
 - Compile the `.tex` twice with pdfLaTeX (for slide totals), with the logo file beside it.
+
+## Deploy on Vercel
+- Import this repository into Vercel; framework preset: Vite, root: repository root, build: `npm run build`, output: `dist`. The configuration in `vercel.json` sets these values.
+- In Project Settings → Environment Variables, set `GEMINI_API_KEY` for Production and Preview as needed. Optionally set `GEMINI_MODEL`. Redeploy after changing variables. Never put the key in GitHub, client code, or a `VITE_*` variable.
+- The Express API is shared by the local server and Vercel's `/api/outline` and `/api/generate` functions. Vercel's request body limit is 4.5 MB; with base64 uploads, a syllabus smaller than 3 MB is recommended (the local server still accepts up to 15 MB).
+- For public deployments, restrict access or protect the API against abuse before sharing widely: anyone who can call the API can consume your Gemini quota.
+- A POST to `/api/outline` with an empty JSON object should return HTTP 400 and a JSON validation error, even without a key. To test generation, upload a small syllabus and choose one topic.
